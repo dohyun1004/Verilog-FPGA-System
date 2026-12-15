@@ -1,187 +1,125 @@
-# Verilog FPGA Integrated System
+# RV32I Single-Cycle CPU
 
-**UART 통신으로 제어하고, Watch·Stopwatch 및 HC-SR04·DHT11 센서 데이터를 FND와 UART로 출력하도록 구성한 FPGA 통합 설계 프로젝트입니다.**
+**SystemVerilog로 작성한 32비트 싱글사이클 RISC-V CPU의 RTL·데이터 경로·제어 신호·검증 기록을 정리한 프로젝트입니다.**
 
-- HDL: **Verilog**
-- 개발 환경: **Xilinx Vivado**
-- 최상위 모듈: `top_all`
-- 주요 기능: 디지털 시계, 스톱워치, 초음파 거리 측정, 온습도 측정, UART 명령/응답, 4자리 FND 표시
+서도현 · 대한상공회의소 서울기술교육센터 AI 시스템반도체 설계 2기
 
-> **진행 상태:** 이 README는 제공된 RTL 24개를 바탕으로 작성했습니다. README에 설명된 회로 구조와 설계 기능은 소스 기준이며, 전체 합성·시뮬레이션 PASS나 실제 보드 동작을 새로 검증한 것은 아닙니다. 원본 소스와 구조도는 아직 저장소 업로드를 별도로 진행해야 합니다.
+| 항목 | 내용 |
+|---|---|
+| 설계 | RV32I 명령어 서브셋, Single Cycle |
+| 최상위 모듈 | `rv32i_top` — [rtl/rv32i.sv](rtl/rv32i.sv) |
+| 구현 언어 | SystemVerilog |
+| 개인 실습 도구 | VCS / Verdi, Linux·vi, Makefile |
+| 주요 구성 | Control Unit · Datapath · Instruction ROM · Data Memory |
+| Register File | x1~x31 저장, x0 읽기 0·쓰기 차단 |
+| Write-back | 5입력 MUX, 3비트 `wbsrc` |
+| Data Memory | 256바이트, little-endian |
+| 소스 기준 | 업로드한 `rtl(2).zip`; 원본 RTL·메모리·백업 파일 포함 |
 
-## RV32I 싱글사이클 CPU 학습 기록
+> **현재 상태:** 실제 RTL을 업로드하고 코드 기준으로 문서를 대조했다. 제공 ROM은 107워드인데 Instruction Memory는 64워드이므로 프로그램 전체 실행 전에 수정이 필요하다. 정적 분석은 오류 0개·경고 41개였다. 테스트벤치·실행 명령은 보조 자료로 추가했으며, 이 환경에서 VCS 시뮬레이션 PASS를 새로 확인한 결과는 아니다. [점검 사항](docs/troubleshooting.md)
 
-SystemVerilog·VCS·Verdi로 진행한 개인 CPU 실습을 별도 문서로 정리했습니다. PC 분기·점프, I/S/B/U/J 즉시값, write-back 선택, 데이터 메모리 연결과 검증 기준을 담았습니다.
+[전체 구조](docs/architecture.md) · [명령어별 경로](docs/instruction-paths.md) · [검증·실행](docs/verification.md) · [점검 사항](docs/troubleshooting.md) · [그림 출처](docs/references.md)
 
-[![RV32I CPU 블록 다이어그램](docs/images/rv32i-single-cycle-bd.png)](docs/rv32i-single-cycle.md)
+## 프로젝트 목표
 
-*BD: [minbeddedsystem 원본](https://github.com/minbeddedsystem/RV32I_SingleCycle/blob/main/images/RISCV_SingleCycle.png) 색상 변경본 — 참고 설계 기준.*
+명령어를 opcode·funct3·funct7로 해석하고, 레지스터와 즉시값을 선택해 연산한 뒤 결과를 레지스터 또는 메모리에 저장한다. 분기·점프는 다음 PC를 변경하며, JAL/JALR에서는 복귀 주소 PC+4도 저장한다.
 
-**[RV32I 설계·검증 정리](docs/rv32i-single-cycle.md)** — 개인 실습·발표 기록 기준이며 RV32I RTL·파형·로그는 업로드 대기입니다.
+싱글사이클의 핵심은 **한 클록 주기 안의 조합 경로와 클록 에지에서의 상태 갱신을 연결해 이해하는 것**이다.
 
-## 1. 프로젝트 목표
+## 전체 블록 다이어그램
 
-서로 독립적으로 만든 UART, 시간 카운터, 초음파 센서, 온습도 센서, FND 표시 회로를 하나의 Top 모듈로 통합하는 것이 핵심입니다. **스위치로 동작 모드를 선택하고 버튼 또는 UART 문자 명령으로 제어**하며, 선택된 기능의 데이터를 디스플레이에 표시하거나 PC로 전송하도록 설계했습니다.
+![RV32I Core CPU](docs/images/RISCV_SingleCycle.png)
 
-핵심 설계 포인트는 다음과 같습니다.
+*그림: [minbeddedsystem 원본](https://github.com/minbeddedsystem/RV32I_SingleCycle/blob/main/images/RISCV_SingleCycle.png)의 색상 변경본. 원본 배치·연결·표기를 유지했다. 실제 RTL의 이름 대응은 아래 표와 상세 문서 참고.*
 
-1. **모듈화:** 각 기능을 독립적인 Verilog 모듈로 구현한 뒤 `top_all`에서 연결
-2. **제어/데이터 경로 분리:** 입력 디바운싱, 명령 해석, FSM 제어, 시간·센서 데이터, 출력 경로를 구분
-3. **FSM 기반 센서 통신:** HC-SR04와 DHT11의 신호 시퀀스를 상태 전이로 제어
-4. **UART + FIFO:** 수신한 ASCII 명령을 버튼 이벤트와 연결하고 요청한 데이터는 문자 형태로 송신
-5. **공유 출력:** Watch, Stopwatch, 센서 값을 모드에 따라 선택해 FND/UART 출력에 연결
+| 참고 그림 | 본인 RTL |
+|---|---|
+| `instr_code` / `instr_addr` | `instr` / `instr_addr` |
+| `alusrc_sel` | `alusrc` |
+| `rf_src_sel` | `wbsrc[2:0]` |
+| `imm_extend` | `imm_ext` |
+| `mem_mode` | `itype[2:0]` |
+| RS1 / RS2 | `RD1` / `RD2` |
+| `daddr`, `dwdata`, `drdata`, `dwe` | 같은 이름으로 CPU와 Data Memory 연결 |
 
-**문서 바로가기:** [시스템/FSM 구조도](docs/architecture.md) · [검증 현황](docs/verification.md) · [트러블슈팅](docs/troubleshooting.md) · [원본 소스 목록](src/README.md)
+**메모리 차이:** 참고 설계는 워드 배열에서 byte/halfword를 선택한다. 본인 `data_mem`은 8비트 배열을 직접 바이트 주소로 접근한다. 그림은 기능 경로 참고용이며 이 내부 구조 차이는 [architecture.md](docs/architecture.md)에 정리했다.
 
-## 2. 전체 시스템 구조
+## 명령어별 핵심 동작
 
-```text
-                       +-------------------------+
-Buttons R/L/U/D ------>| Button Debounce         |
-Switches SW[3:0] ----->| Control / Mode Selection|----> Watch
-UART RX -> UART + FIFO>| ASCII Decoder           |----> Stopwatch
-                       +-------------------------+----> HC-SR04 Controller
-                                  |                   -> DHT11 Controller
-                                  v
-                         Selected Data / Mode
-                           |           |
-                           v           v
-                      FND Display   ASCII Sender
-                                      |
-                                  TX FIFO -> UART TX -> PC
-```
+| 분류 | 대표 명령어 | 결과 / 다음 PC |
+|---|---|---|
+| R형 | ADD, SUB, XOR, OR, AND, SLL, SRL, SRA, SLT, SLTU | rs1·rs2 연산 → rd |
+| I형 연산 | ADDI, XORI, ORI, ANDI, SLLI, SRLI, SRAI, SLTI, SLTIU | rs1·즉시값 연산 → rd |
+| Load | LB, LH, LW, LBU, LHU | 주소 rs1+imm → 메모리 읽기·확장 → rd |
+| Store | SB, SH, SW | 주소 rs1+imm, rs2 데이터를 메모리에 저장 |
+| Branch | BEQ, BNE, BLT, BGE, BLTU, BGEU | 성립 시 PC+imm, 아니면 PC+4 |
+| U형 | LUI, AUIPC | imm / PC+imm → rd |
+| Jump | JAL, JALR | PC 이동 + PC+4 → rd |
 
-통합 Top `top_all`의 주요 입출력은 `clk`, `rst`, `rx/tx`, `btnR/L/U/D`, `sw[3:0]`, HC-SR04 `echo/trig`, DHT11 양방향 `dht11_io`, `fnd_com[3:0]`, `fnd_data[7:0]`, `led[2:0]`입니다.
+표는 RTL decode·연산 경로에서 확인한 기능이다. 전체 조합·예외 처리를 포함한 ISA 인증 결과는 아니다. Load와 JALR는 I형 인코딩이며, 수업의 IL형은 Load를 구분하는 이름이다.
 
-자세한 연결 구조는 제공된 `UART_시계_센서_통합구조_요약_상세.drawio` 원본으로 관리합니다.
+## Write-back과 PC 제어
 
-## 3. 주요 기능
+| `wbsrc` | 입력 | 사용 |
+|---|---|---|
+| 000 | `alu_result` | R/I형 연산 |
+| 001 | `drdata` | Load |
+| 010 | `imm_ext` | LUI |
+| 011 | `pc_imm` | AUIPC |
+| 100 | `pc_4` | JAL/JALR |
 
-| 기능 | 핵심 내용 | 대표 모듈 |
-| --- | --- | --- |
-| Watch | 10 ms 기반 시각 카운터, 시각 설정 경로 | `watch.v` |
-| Stopwatch | 실행/정지, 초기화, 모드 및 랩 관련 데이터 경로 | `stopwatch.v`, `control_unit_btn.v` |
-| HC-SR04 | TRIG 출력, ECHO 펄스 측정, 거리 데이터 저장 | `sr04_controller.v`, `top_sr04_contoller.v` |
-| DHT11 | 시작 신호, 응답 동기화, 데이터 비트 수신 | `dht11_controller.v`, `dht11_top.v` |
-| UART | 직렬 수신·송신, FIFO 버퍼, ASCII 명령 해석 및 응답 생성 | `uart.v`, `top_uart.v`, `fifo_rx.v`, `fifo_tx.v`, `ascii_decoder.v`, `ascii_sender.v` |
-| FND | 모드에 따른 시간·센서 데이터 선택 및 7-Segment 표시 | `top_fnd.v`, `display_unit.v`, `fnd_controller.v`, `sensor_fnd.v` |
+다음 PC 선택은 실제 코드의 `jal | (b_taken & branch)`를 사용한다. JALR opcode에서는 제어부가 **jal=1, jalr=1**을 동시에 출력한다. jalr가 목표 주소의 기준을 PC에서 RD1으로 바꾼다.
 
-### 스위치별 기능
+**확인 필요:** 현재 JALR 목표 주소에는 최하위 비트를 0으로 만드는 처리가 없다. 원본은 그대로 보존했고 수정 제안과 검증 방법은 점검 문서에 적었다.
 
-`top_all.v`의 주석과 선택 로직 기준입니다.
+## 명령어별 경로 그림
 
-| 스위치 | 역할 |
-| --- | --- |
-| `SW0` | 시간 모드에서 Watch(0) / Stopwatch(1) |
-| `SW1` | 시간 표시 형태: 초·센티초(0) / 시·분(1) |
-| `SW2` | 시간 모드에서는 시계 설정, 센서 모드에서는 HC-SR04(0) / DHT11(1) 선택 |
-| `SW3` | 시간 모드(0) / 센서 모드(1) |
+전체 BD와 명령어별 그림 **총 10개**를 같은 민트·네이비 계열로 정리했다. 각 그림은 원본의 강조 경로와 라벨을 유지한다.
 
-## 4. UART 명령 및 응답 흐름
+| 경로 | 그림 | 설명 |
+|---|---|---|
+| R형 | [보기](docs/images/R_type_data_flow.png) | RS1·RS2 → ALU → write-back |
+| I형 | [보기](docs/images/I_type_data_flow.png) | RS1·즉시값 → ALU → write-back |
+| Load | [보기](docs/images/IL_type_data_flow.png) | 주소 계산 → 메모리 읽기 → rd |
+| Store | [보기](docs/images/S_type_data_flow.png) | 주소 계산·RS2 저장 |
+| Branch | [보기](docs/images/B_type_data_flow.png) | 비교 → b_taken → PC 선택 |
+| LUI | [보기](docs/images/LUI_type_data_flow.png) | U형 즉시값 → rd |
+| AUIPC | [보기](docs/images/AUIPC_type_data_flow.png) | PC+U형 즉시값 → rd |
+| JAL | [보기](docs/images/JAL_type_data_flow.png) | PC 상대 점프·링크 저장 |
+| JALR | [보기](docs/images/JALR_type_data_flow.png) | RS1 상대 점프·링크 저장 |
 
-```text
-PC -> UART RX -> RX FIFO -> ASCII Decoder
-                                |
-                                +--> R / L / U / D : 버튼 대응 명령
-                                +--> M : 기능 리셋 신호
-                                +--> S : 선택 데이터 전송 요청
-                                               |
-                                               v
-                                     ASCII Sender (FSM)
-                                               |
-                                          TX FIFO
-                                               |
-                                           UART TX -> PC
-```
+[그림과 본인 신호를 함께 읽기](docs/instruction-paths.md)
 
-`ascii_decoder.v`는 ASCII 대문자 **R, L, U, D, M, S**를 인식합니다. `top_all.v`는 `M` 명령을 기능 리셋 경로에 연결하며, `S` 요청 시 `ascii_sender.v`는 선택한 기능의 데이터를 송신용 문자 시퀀스로 구성합니다.
-
-송신 선택 값은 `00=WATCH`, `01=STOPWATCH`, `10=SR04`, `11=DHT11`입니다. `ascii_sender`는 요청 시작 시 32비트 데이터를 내부 레지스터에 저장해 전송하는 구조이며, `top_uart.v`에서는 깊이 21의 TX FIFO를 인스턴스화합니다.
-
-## 5. 주요 FSM
-
-### DHT11 — 8개 상태
-
-`IDLE -> START -> WAIT -> SYNC_L -> SYNC_H -> DATA_SYNC -> BIT -> STOP`
-
-시작 조건을 받아 데이터 라인의 방향과 응답 타이밍을 제어하고, 비트 수신을 진행하도록 구성되어 있습니다. 상세 타이밍과 데이터 유효성은 `dht11_controller.v` 구현 및 시뮬레이션으로 확인해야 합니다.
-
-### HC-SR04 — 4개 상태
-
-`IDLE -> START -> WAIT -> RESPONSE`
-
-TRIG 시작 신호, ECHO 대기, ECHO 측정 결과 저장을 처리합니다. 제공된 설계 기준으로 별도 응답 대기 timeout 동작은 확인되지 않았습니다.
-
-### ASCII Sender — 5개 상태
-
-`IDLE / WATCH / STOPWATCH / SR04 / DHT11`
-
-송신 요청 시 선택된 모드의 텍스트 형식으로 데이터를 구성하고 FIFO로 내보냅니다. `full` 조건 및 문자 카운터의 실제 동작은 RTL을 참조하세요.
-
-## 6. 소스 파일 구성
+## 파일 구성
 
 ```text
-Verilog-FPGA-System/
-├── README.md
-├── src/                  # Verilog RTL 24개 (업로드 예정)
-│   ├── top_all.v
-│   ├── top_uart.v
-│   ├── uart.v
-│   ├── ascii_decoder.v
-│   ├── ascii_sender.v
-│   ├── fifo.v
-│   ├── fifo_rx.v
-│   ├── fifo_tx.v
-│   ├── watch.v
-│   ├── stopwatch.v
-│   ├── control_unit.v
-│   ├── control_unit_btn.v
-│   ├── sr04_controller.v
-│   ├── top_sr04_contoller.v
-│   ├── dht11_controller.v
-│   ├── dht11_top.v
-│   └── ... (FND, 디바운싱, 타이밍 등)
-└── docs/                 # 구조도/설계 자료 (추가 예정)
+rtl/
+  pkg/rv32i_pkg.sv       opcode·ALU·메모리·분기 enum 및 매크로
+  pkg/rv32i_pkg.sv.bak   ZIP에 포함된 백업; 컴파일에서 제외
+  rv32i.sv              rv32i_top
+  rv32i_cpu.sv          Control Unit·Datapath 연결
+  rv32i_control_unit.sv 조합 제어 신호 생성
+  rv32i_datapath.sv     RF·ALU·즉시값·MUX·PC
+  instruction_mem.sv   명령어 ROM
+  data_men.sv          data_mem / data_sram; 원본 파일명 유지
+  rv32i_instr.rom      프로그램 ROM 데이터
+  register_file.mem    원본 데이터; 현재 RTL에서 읽지 않음
+tb/tb_rv32i.sv         추가한 실행 관찰용 TB
+sim/files.f           패키지 우선 컴파일 목록
+Makefile              VCS comp / sim / verdi
+docs/                 구조·그림·검증·점검 기록
+archive/fpga-system/  기존 별도 FPGA 통합 프로젝트 문서
 ```
 
-**모듈명 주의:** 파일 `top_fnd.v`는 모듈 `display_unit`을, 파일 `display_unit.v`는 모듈 `top_fnd`를 정의합니다. `control_unit_btn.v` 내부 모듈명은 `controll_unit_btn`입니다. Vivado에서 파일명보다 실제 `module` 선언과 인스턴스 연결을 기준으로 확인하세요.
+## 실행과 검증
 
-## 7. Vivado 실행 및 검증
+저장소 루트에서 `make comp` → `make sim` → `make verdi` 순서로 실행한다. VCS/Verdi 설치와 라이선스가 필요하다.
 
-1. 새 Vivado RTL 프로젝트를 생성하고 원본 Verilog 24개를 Design Sources에 추가합니다.
-2. Top Module을 **`top_all`**로 설정합니다.
-3. 사용하는 FPGA 보드의 `.xdc` 핀 제약을 추가합니다.
-4. 시뮬레이션용 테스트벤치를 추가하고 기능별 파형을 검증합니다.
-5. 합성(Synthesis) → 구현(Implementation) → Bitstream 생성 → 보드 동작 확인 순서로 검증합니다.
+**먼저 확인:** 현재 ROM 깊이 불일치를 해결해야 제공된 프로그램 전체를 올릴 수 있다. 컴파일 성공만으로 프로그램 실행 결과가 검증된 것은 아니다.
 
-**검증 범위:** 이번에 제공된 ZIP에는 XDC 파일과 테스트벤치가 포함되지 않았습니다. 따라서 README 자체가 통합 기능의 검증 완료를 의미하지 않습니다.
+파형은 **PC → instr → 제어 신호 → ALU/메모리 → write-back → 다음 PC** 순서로 확인한다. [검증 시나리오·실행 옵션](docs/verification.md)
 
-## 8. 현재 저장소 구성
+## 참고
 
-```text
-Verilog-FPGA-System/
-├── README.md
-├── .gitignore
-├── src/
-│   └── README.md             # 원본 RTL 업로드 대기
-└── docs/
-    ├── architecture.md       # 시스템 구조 / FSM Mermaid
-    ├── verification.md       # 검증 상태 체크리스트
-    ├── troubleshooting.md    # 문제 해결 점검 목록
-    └── upload-status.md
-```
-
-**현재 소스와 원본 draw.io 파일은 아직 GitHub로 전송되지 않았습니다.** 제공받은 원본 ZIP과 구조도는 보존하고 있으나 GitHub 폴더의 문서가 그 파일을 대체하지는 않습니다.
-
-## 9. 팀 구성
-
-| 역할 | 이름 | GitHub |
-| --- | --- | --- |
-| 프로젝트 정리 | 서도현 | [dohyun1004](https://github.com/dohyun1004) |
-| 팀원 1 | | |
-| 팀원 2 | | |
-| 팀원 3 | | |
-
----
-
-**프로젝트 핵심:** UART 입력과 물리 버튼을 공통 제어 경로로 연결하고, FPGA 내부에서 시간·거리·온습도 데이터를 생성·선택하여 FND 및 UART로 출력하는 모듈형 통합 시스템.
+문서 구성·그림 참고: [minbeddedsystem/RV32I_SingleCycle](https://github.com/minbeddedsystem/RV32I_SingleCycle).
+날짜·검증 수치·누적합 및 정렬 성공 기록은 가져오지 않았다. 본인 RTL과 차이가 있는 신호명·메모리 구조·구현 상태를 명시했다.

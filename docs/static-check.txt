@@ -1,0 +1,129 @@
+Tool: pyslang 12.2.0
+Default timescale: 1ns/1ps
+rtl/data_men.sv:20:13: warning: 'case' missing 'default' label [-Wcase-default]
+            case (itype)
+            ^~~~
+rtl/rv32i_control_unit.sv:42:9: warning: 'case' missing 'default' label [-Wcase-default]
+        case (opcode)
+        ^~~~
+rtl/rv32i_control_unit.sv:43:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_RTYPE: begin  // R-type
+            ^~~~~~~~
+rtl/rv32i_control_unit.sv:54:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_STYPE: begin  // S-type
+            ^~~~~~~~
+rtl/rv32i_control_unit.sv:65:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_ILTYPE: begin  // IL-type
+            ^~~~~~~~~
+rtl/rv32i_control_unit.sv:76:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_ITYPE: begin  // I-type
+            ^~~~~~~~
+rtl/rv32i_control_unit.sv:88:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_BTYPE: begin  // B-type
+            ^~~~~~~~
+rtl/rv32i_control_unit.sv:99:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_ULTYPE, OP_UATYPE: begin  // B-type
+            ^~~~~~~~~
+rtl/rv32i_control_unit.sv:99:24: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_ULTYPE, OP_UATYPE: begin  // B-type
+                       ^~~~~~~~~
+rtl/rv32i_control_unit.sv:110:18: warning: this statement is misleadingly indented as if it is part of the preceding else clause [-Wmisleading-indentation]
+                 itype       = 3'b000;
+                 ^
+rtl/rv32i_control_unit.sv:113:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_JTYPE, OP_JLTYPE: begin  // B-type
+            ^~~~~~~~
+rtl/rv32i_control_unit.sv:113:23: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_JTYPE, OP_JLTYPE: begin  // B-type
+                      ^~~~~~~~~
+rtl/rv32i_datapath.sv:141:9: warning: 'case' missing 'default' label [-Wcase-default]
+        case (alu_control)
+        ^~~~
+rtl/rv32i_datapath.sv:144:13: warning: comparison of different types in 'case' statement ('rtype_e' and 'logic[3:0]') [-Wcase-type]
+            ADD: begin  // ADD
+            ^~~
+rtl/rv32i_datapath.sv:147:13: warning: comparison of different types in 'case' statement ('rtype_e' and 'logic[3:0]') [-Wcase-type]
+            SUB: begin  // SUB
+            ^~~
+rtl/rv32i_datapath.sv:150:13: warning: comparison of different types in 'case' statement ('rtype_e' and 'logic[3:0]') [-Wcase-type]
+            XOR: begin  // XOR
+            ^~~
+rtl/rv32i_datapath.sv:153:13: warning: comparison of different types in 'case' statement ('rtype_e' and 'logic[3:0]') [-Wcase-type]
+            OR: begin  // OR
+            ^~
+rtl/rv32i_datapath.sv:156:13: warning: comparison of different types in 'case' statement ('rtype_e' and 'logic[3:0]') [-Wcase-type]
+            AND: begin  // AND
+            ^~~
+rtl/rv32i_datapath.sv:159:13: warning: comparison of different types in 'case' statement ('rtype_e' and 'logic[3:0]') [-Wcase-type]
+            SLL: begin  // shift left logical
+            ^~~
+rtl/rv32i_datapath.sv:162:13: warning: comparison of different types in 'case' statement ('rtype_e' and 'logic[3:0]') [-Wcase-type]
+            SRL: begin  // shift right logical
+            ^~~
+rtl/rv32i_datapath.sv:165:13: warning: comparison of different types in 'case' statement ('rtype_e' and 'logic[3:0]') [-Wcase-type]
+            SRA: begin  // shift right arithmatic
+            ^~~
+rtl/rv32i_datapath.sv:166:30: warning: implicit conversion changes signedness from 'logic signed[31:0]' to 'logic[31:0]' [-Wsign-conversion]
+                alu_result = $signed(in1) >>> in2[4:0];
+                           ~ ^~~~~~~~~~~~~~~~~~~~~~~~~
+rtl/rv32i_datapath.sv:168:13: warning: comparison of different types in 'case' statement ('rtype_e' and 'logic[3:0]') [-Wcase-type]
+            SLT: begin  // set less than
+            ^~~
+rtl/rv32i_datapath.sv:171:13: warning: comparison of different types in 'case' statement ('rtype_e' and 'logic[3:0]') [-Wcase-type]
+            SLTU: begin  // set less than (unsigned)
+            ^~~~
+rtl/rv32i_datapath.sv:179:9: warning: 'case' missing 'default' label [-Wcase-default]
+        case(alu_control[2:0]) // reference funct3
+        ^~~~
+rtl/rv32i_datapath.sv:180:13: warning: comparison of different types in 'case' statement ('btype_e' and 'logic[2:0]') [-Wcase-type]
+            BEQ: begin // equal
+            ^~~
+rtl/rv32i_datapath.sv:184:13: warning: comparison of different types in 'case' statement ('btype_e' and 'logic[2:0]') [-Wcase-type]
+            BNE: begin // not equal
+            ^~~
+rtl/rv32i_datapath.sv:188:13: warning: comparison of different types in 'case' statement ('btype_e' and 'logic[2:0]') [-Wcase-type]
+            BLT: begin // signed compare
+            ^~~
+rtl/rv32i_datapath.sv:192:13: warning: comparison of different types in 'case' statement ('btype_e' and 'logic[2:0]') [-Wcase-type]
+            BLTU: begin // unsigned compare
+            ^~~~
+rtl/rv32i_datapath.sv:196:13: warning: comparison of different types in 'case' statement ('btype_e' and 'logic[2:0]') [-Wcase-type]
+            BGE: begin // great equal, signed compare
+            ^~~
+rtl/rv32i_datapath.sv:200:13: warning: comparison of different types in 'case' statement ('btype_e' and 'logic[2:0]') [-Wcase-type]
+            BGEU: begin //great equal , unsigned compare
+            ^~~~
+rtl/rv32i_datapath.sv:217:9: warning: 'case' missing 'default' label [-Wcase-default]
+        case (instr[6:0])
+        ^~~~
+rtl/rv32i_datapath.sv:218:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_STYPE: begin
+            ^~~~~~~~
+rtl/rv32i_datapath.sv:221:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_ILTYPE, OP_ITYPE, OP_JLTYPE: begin
+            ^~~~~~~~~
+rtl/rv32i_datapath.sv:221:24: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_ILTYPE, OP_ITYPE, OP_JLTYPE: begin
+                       ^~~~~~~~
+rtl/rv32i_datapath.sv:221:34: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_ILTYPE, OP_ITYPE, OP_JLTYPE: begin
+                                 ^~~~~~~~~
+rtl/rv32i_datapath.sv:224:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_BTYPE: begin
+            ^~~~~~~~
+rtl/rv32i_datapath.sv:228:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_ULTYPE,OP_UATYPE: begin  // LUI,
+            ^~~~~~~~~
+rtl/rv32i_datapath.sv:228:23: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_ULTYPE,OP_UATYPE: begin  // LUI,
+                      ^~~~~~~~~
+rtl/rv32i_datapath.sv:231:13: warning: comparison of different types in 'case' statement ('opcode_e' and 'logic[6:0]') [-Wcase-type]
+            OP_JTYPE: begin
+            ^~~~~~~~
+rtl/rv32i_datapath.sv:262:9: warning: 'case' missing 'default' label [-Wcase-default]
+        case(sel)
+        ^~~~
+
+Errors: 0
+Warnings: 41
+Not a simulation result.
