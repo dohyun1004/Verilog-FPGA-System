@@ -21,28 +21,11 @@ SystemVerilog로 학습한 RV32I 싱글사이클 CPU의 **명령어 해석 → �
 
 ## 2. 전체 구조
 
-```mermaid
-flowchart TD
-    PC["PC"] --> IM["Instruction Memory"]
-    IM --> CU["Control Unit"]
-    IM --> RF["Register File"]
-    IM --> IG["Immediate Generator"]
-    RF --> EX["ALU · 비교"]
-    IG --> EX
-    EX --> DM["Data Memory"]
-    EX --> WB["Write-back 선택"]
-    DM --> WB
-    WB --> RF
-    CU -. "연산 · 쓰기 · 선택" .-> EX
-    CU -. "메모리 제어" .-> DM
-    CU -. "결과 선택" .-> WB
-    EX --> NPC["Next PC 선택"]
-    IG --> NPC
-    PC --> NPC
-    NPC --> PC
-```
+![RV32I 싱글사이클 CPU 블록 다이어그램](images/rv32i-single-cycle-bd.png)
 
-그림은 기능 관계를 나타낸다. PC+4·U형 즉시값 등 추가 write-back 경로와 정확한 포트 배치는 최종 RTL에 맞춰 확인한다. 모든 명령어가 Data Memory를 거치는 것은 아니다.
+> 출처: [minbeddedsystem/RV32I_SingleCycle — 원본 BD](https://github.com/minbeddedsystem/RV32I_SingleCycle/blob/main/images/RISCV_SingleCycle.png). 원본의 배치·연결·신호 표기를 유지하고 강조색을 민트, 선·글자를 네이비로 변경했다. 참고 설계의 블록도이며 본인 최종 RTL과의 포트별 대응은 추가 확인이 필요하다.
+
+그림의 write-back 선택기는 참고 설계의 5입력 구조다. 본인 실습의 최종 입력 수·선택값은 RTL과 대조한다. 모든 명령어가 Data Memory를 거치는 것은 아니다.
 
 | 블록 | 역할 | 개인 실습에서 연결해 볼 이름 |
 |---|---|---|
@@ -160,7 +143,7 @@ I/S/B/J는 부호 확장을 확인하고, U형은 하위 12비트를 0으로 채
 
 [참고 프로젝트: minbeddedsystem/RV32I_SingleCycle](https://github.com/minbeddedsystem/RV32I_SingleCycle)
 
-참고 README의 개요·아키텍처·명령어별 경로·검증·트러블슈팅 구성을 바탕으로 **본인 실습 중심의 문서 구조**를 작성했다. 참고 코드·그림·날짜·검증 수치를 본인 구현으로 복사하지 않았다.
+참고 README의 개요·아키텍처·명령어별 경로·검증·트러블슈팅 구성을 바탕으로 **본인 실습 중심의 문서 구조**를 작성했다. 참고 코드·날짜·검증 수치를 본인 구현으로 옮기지 않았다. 위 블록도는 참고 원본의 색상을 변경한 그림으로 출처를 표시했다.
 
 참고 RTL과 README를 대조할 때 다음 차이도 확인했다.
 

@@ -13,6 +13,10 @@
 
 SystemVerilog·VCS·Verdi로 진행한 개인 CPU 실습을 별도 문서로 정리했습니다. PC 분기·점프, I/S/B/U/J 즉시값, write-back 선택, 데이터 메모리 연결과 검증 기준을 담았습니다.
 
+[![RV32I CPU 블록 다이어그램](docs/images/rv32i-single-cycle-bd.png)](docs/rv32i-single-cycle.md)
+
+*BD: [minbeddedsystem 원본](https://github.com/minbeddedsystem/RV32I_SingleCycle/blob/main/images/RISCV_SingleCycle.png) 색상 변경본 — 참고 설계 기준.*
+
 **[RV32I 설계·검증 정리](docs/rv32i-single-cycle.md)** — 개인 실습·발표 기록 기준이며 RV32I RTL·파형·로그는 업로드 대기입니다.
 
 ## 1. 프로젝트 목표
