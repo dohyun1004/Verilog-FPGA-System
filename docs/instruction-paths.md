@@ -1,56 +1,17 @@
-# 🔀 명령어별 데이터 경로
+# 🔀 명령어 타입별 Datapath
 
-명령어마다 입력 → 연산·메모리 → 저장·PC 갱신 순서로 읽는다.
+그림을 누르면 크게 볼 수 있다. 제어 신호와 경로 설명은 실제 RTL 기준이다.
 
-**신호 대응:** instr_code→instr · alusrc_sel→alusrc · rf_src_sel→wbsrc · imm_extend→imm_ext · mem_mode→itype · RS1/RS2→RD1/RD2.
+| 타입 | 다이어그램 | 핵심 제어 신호 · 데이터 경로 |
+|---|---|---|
+| **R-type** | <a href="images/R_type_data_flow.png"><img src="images/R_type_data_flow.png" width="220" alt="R_type datapath"></a> | <code>rf_we=1</code>, <code>alusrc=0</code>, <code>wbsrc=000</code><br>RD1·RD2 → ALU → wb_mux → rd |
+| **I-type** | <a href="images/I_type_data_flow.png"><img src="images/I_type_data_flow.png" width="220" alt="I_type datapath"></a> | <code>rf_we=1</code>, <code>alusrc=1</code>, <code>wbsrc=000</code><br>RD1·imm_ext → ALU → wb_mux → rd |
+| **Load<br>(I형)** | <a href="images/IL_type_data_flow.png"><img src="images/IL_type_data_flow.png" width="220" alt="IL_type datapath"></a> | <code>rf_we=1</code>, <code>alusrc=1</code>, <code>wbsrc=001</code>, <code>itype=funct3</code><br>RD1+imm_ext → daddr → drdata → rd |
+| **S-type<br>(Store)** | <a href="images/S_type_data_flow.png"><img src="images/S_type_data_flow.png" width="220" alt="S_type datapath"></a> | <code>dwe=1</code>, <code>alusrc=1</code>, <code>rf_we=0</code>, <code>itype=funct3</code><br>RD1+imm_ext → daddr · RD2 → dwdata → Memory |
+| **B-type** | <a href="images/B_type_data_flow.png"><img src="images/B_type_data_flow.png" width="220" alt="B_type datapath"></a> | <code>branch=1</code>, <code>alusrc=0</code>, <code>rf_we=0</code><br>RD1·RD2 비교 → b_taken → PC+imm_ext / PC+4 |
+| **LUI** | <a href="images/LUI_type_data_flow.png"><img src="images/LUI_type_data_flow.png" width="220" alt="LUI_type datapath"></a> | <code>rf_we=1</code>, <code>wbsrc=010</code><br>상위 즉시값·하위 12비트 0 → imm_ext → rd |
+| **AUIPC** | <a href="images/AUIPC_type_data_flow.png"><img src="images/AUIPC_type_data_flow.png" width="220" alt="AUIPC_type datapath"></a> | <code>rf_we=1</code>, <code>wbsrc=011</code><br>현재 PC+imm_ext → pc_imm → rd |
+| **JAL** | <a href="images/JAL_type_data_flow.png"><img src="images/JAL_type_data_flow.png" width="220" alt="JAL_type datapath"></a> | <code>jal=1</code>, <code>jalr=0</code>, <code>wbsrc=100</code><br>PC+imm_ext로 이동 · PC+4 → rd |
+| **JALR<br>(I형)** | <a href="images/JALR_type_data_flow.png"><img src="images/JALR_type_data_flow.png" width="220" alt="JALR_type datapath"></a> | <code>jal=1</code>, <code>jalr=1</code>, <code>wbsrc=100</code><br>RD1+imm_ext로 이동 · PC+4 → rd<br>⚠️ 홀수 목표 주소 bit0 처리 누락 확인 |
 
-[🏗️ 실제 모듈·제어표](architecture.md) · [🧪 검증 시나리오](verification.md)
-
-## ➡️ R
-RD1·RD2 → ALU → wb_mux → RD
-
-![R 데이터 경로](images/R_type_data_flow.png)
-
-## ➡️ I
-RD1·imm_ext → ALU → wb_mux → RD
-
-![I 데이터 경로](images/I_type_data_flow.png)
-
-## ➡️ Load
-RD1+imm_ext → daddr → Data Memory → drdata → RD
-
-![Load 데이터 경로](images/IL_type_data_flow.png)
-
-## ➡️ Store
-RD1+imm_ext → daddr, RD2 → dwdata, dwe=1
-
-![Store 데이터 경로](images/S_type_data_flow.png)
-
-## ➡️ Branch
-RD1·RD2 비교 → b_taken, branch와 결합 → PC 선택
-
-![Branch 데이터 경로](images/B_type_data_flow.png)
-
-## ➡️ LUI
-imm_ext → wbsrc=010 → RD
-
-![LUI 데이터 경로](images/LUI_type_data_flow.png)
-
-## ➡️ AUIPC
-pc_imm=PC+imm_ext → wbsrc=011 → RD
-
-![AUIPC 데이터 경로](images/AUIPC_type_data_flow.png)
-
-## ➡️ JAL
-PC+imm_ext로 점프, pc_4 → wbsrc=100 → RD
-
-![JAL 데이터 경로](images/JAL_type_data_flow.png)
-
-## ➡️ JALR
-RD1+imm_ext를 목표로 선택, pc_4 → RD; bit0 처리 점검 필요
-
-![JALR 데이터 경로](images/JALR_type_data_flow.png)
-
-⚠️ JALR는 I형 인코딩이다. 목표 주소의 최하위 비트 처리는 [점검 문서](troubleshooting.md)에서 확인한다.
-
-[메인으로](../README.md)
+[🏠 프로젝트 메인](../README.md) · [🧪 상세 검증](verification.md)

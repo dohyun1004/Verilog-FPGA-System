@@ -1,0 +1,9 @@
+Simulator: Icarus Verilog 12.0 (stable)
+Language: SystemVerilog (-g2012)
+Representative cases: 44 PASS, 1 known JALR odd-target issue reproduced
+Original ROM: 64 words, bubble sort FAIL
+Test ROM copy: 128 words, bubble sort PASS
+Bubble data: [5,4,3,2,1,0]
+Constant at byte address 236: 0x12345678
+Original RTL files: unchanged
+No VCS execution claim.

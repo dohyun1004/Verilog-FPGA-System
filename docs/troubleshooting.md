@@ -4,11 +4,11 @@
 
 | 우선순위 | 확인한 내용 | 영향·제안 |
 |---|---|---|
-| 1 | rv32i_instr.rom 107워드 / instr_rom[0:63] 64워드 | 프로그램이 전부 로드되지 않는다. 최소 107워드 이상, 예: [0:127]로 확장 후 ROM 로드와 PC 범위를 확인 |
-| 1 | JALR 목표 = RD1 + imm_ext; bit0 마스킹 없음 | JALR에는 (RD1+imm_ext)&32'hffff_fffe가 필요하다. 홀수 목표 입력의 테스트 추가 |
+| 1 | rv32i_instr.rom 107워드 / instr_rom[0:63] 64워드 | 원본 실행 실패를 재현. 검증용 [0:127] 사본에서 버블소트 PASS 확인; rtl/ 원본은 유지 |
+| 1 | JALR 목표 = RD1 + imm_ext; bit0 마스킹 없음 | JALR에는 (RD1+imm_ext)&32'hffff_fffe가 필요하다. 홀수 목표 테스트에서 PC=0x45(기대 0x44) 재현. 수정 필요 |
 | 2 | Data Memory DEPTH=256바이트 | SW는 daddr+3까지 사용. 스택·배열·주소 범위와 미초기화 읽기 확인 |
 | 2 | 기본 SIM_ROM에서 RF reset 초기화 없음 | 프로그램의 초기화 전 레지스터 읽기는 X일 수 있다. reset으로 모든 RF가 0이 된다고 가정하지 않음 |
-| 2 | TB·파형·실행 로그가 ZIP에 없음 | 추가 TB는 관찰용 초안. 명령어별 기대값 비교와 실제 VCS 실행 결과를 별도로 확보 |
+| 2 | TB·파형·실행 로그가 ZIP에 없음 | 관찰용 TB에 더해 tests/에 self-checking 테스트를 추가. Icarus 결과·로그는 verification.md에 기록; VCS 결과와 구분 |
 | 3 | register_file.mem은 현재 RTL에서 $readmem으로 읽지 않음 | 파일이 있다고 자동으로 RF가 초기화되는 것은 아님 |
 | 3 | data_men.sv의 파일명 / module data_mem | 원본 오탈자 파일명 유지. 컴파일 목록은 실제 파일명, 인스턴스는 module 이름 사용 |
 | 3 | rv32i_pkg.sv.bak 포함 | 원본 백업 보존, 컴파일에서는 제외 |

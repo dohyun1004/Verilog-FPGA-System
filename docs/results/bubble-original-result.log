@@ -1,0 +1,11 @@
+WARNING: rtl/instruction_mem.sv:60: $readmemh(./rtl/rv32i_instr.rom): Too many words in the file for the requested range [0:63].
+FAIL halt not reached pc=00009ce8
+PASS memory[212]=00000005
+FAIL memory[216]=00000003 expected=00000004
+FAIL memory[220]=00000001 expected=00000003
+PASS memory[224]=00000002
+FAIL memory[228]=00000004 expected=00000001
+PASS memory[232]=00000000
+FAIL memory[236]=00000000 expected=12345678
+FATAL: tests/tb_bubble_sort.sv:30: BUBBLE_SORT FAIL errors=5 cycles=10000
+       Time: 100030000  Scope: tb_bubble_sort

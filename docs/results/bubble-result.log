@@ -1,0 +1,10 @@
+WARNING: sim/instruction_mem_expanded.sv:60: $readmemh(./rtl/rv32i_instr.rom): Not enough words in the file for the requested range [0:127].
+PASS memory[212]=00000005
+PASS memory[216]=00000004
+PASS memory[220]=00000003
+PASS memory[224]=00000002
+PASS memory[228]=00000001
+PASS memory[232]=00000000
+PASS memory[236]=12345678
+BUBBLE_SORT PASS data=[5,4,3,2,1,0] lui=12345678 cycles=451
+tests/tb_bubble_sort.sv:32: $finish called at 4540000 (1ps)

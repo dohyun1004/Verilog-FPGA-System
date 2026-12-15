@@ -1,0 +1,48 @@
+WARNING: rtl/instruction_mem.sv:60: $readmemh(./rtl/rv32i_instr.rom): Too many words in the file for the requested range [0:63].
+PASS R:ADD
+PASS R:SUB
+PASS R:SLL
+PASS R:SLT
+PASS R:SLTU
+PASS R:XOR
+PASS R:SRL
+PASS R:SRA
+PASS R:OR
+PASS R:AND
+PASS I:ADDI
+PASS I:SLTI
+PASS I:SLTIU
+PASS I:XORI
+PASS I:ORI
+PASS I:ANDI
+PASS I:SLLI
+PASS I:SRLI
+PASS I:SRAI
+PASS Load:LB
+PASS Load:LH
+PASS Load:LW
+PASS Load:LBU
+PASS Load:LHU
+PASS Store:SB
+PASS Store:SH
+PASS Store:SW
+PASS Branch:BEQ_taken
+PASS Branch:BEQ_not_taken
+PASS Branch:BNE_taken
+PASS Branch:BNE_not_taken
+PASS Branch:BLT_taken
+PASS Branch:BLT_not_taken
+PASS Branch:BGE_taken
+PASS Branch:BGE_not_taken
+PASS Branch:BLTU_taken
+PASS Branch:BLTU_not_taken
+PASS Branch:BGEU_taken
+PASS Branch:BGEU_not_taken
+PASS U:LUI
+PASS U:AUIPC
+PASS Jump:JAL
+PASS Jump:JALR_even
+PASS x0:write_blocked
+KNOWN_ISSUE Jump:JALR_odd_known_issue pc=00000045 expected=00000044
+DIRECTED_RESULT pass=44 failures=0 known_issues=1
+tests/tb_directed.sv:88: $finish called at 916000 (1ps)
