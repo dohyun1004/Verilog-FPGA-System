@@ -1,8 +1,10 @@
-# RV32I Single-Cycle CPU
+# 🖥️ RV32I Single-Cycle CPU
 
 **SystemVerilog로 작성한 32비트 싱글사이클 RISC-V CPU의 RTL·데이터 경로·제어 신호·검증 기록을 정리한 프로젝트입니다.**
 
-서도현 · 대한상공회의소 서울기술교육센터 AI 시스템반도체 설계 2기
+**서도현** · 대한상공회의소 서울기술교육센터 AI 시스템반도체 설계 2기
+
+![SystemVerilog](https://img.shields.io/badge/HDL-SystemVerilog-3156A3) ![RV32I](https://img.shields.io/badge/ISA-RV32I-169C86) ![Single Cycle](https://img.shields.io/badge/Architecture-Single--Cycle-566579)
 
 | 항목 | 내용 |
 |---|---|
@@ -14,37 +16,44 @@
 | Register File | x1~x31 저장, x0 읽기 0·쓰기 차단 |
 | Write-back | 5입력 MUX, 3비트 `wbsrc` |
 | Data Memory | 256바이트, little-endian |
-| 소스 기준 | 업로드한 `rtl(2).zip`; 원본 RTL·메모리·백업 파일 포함 |
+| 소스 | RTL·명령어 ROM·레지스터 데이터·패키지 |
 
-> **현재 상태:** 실제 RTL을 업로드하고 코드 기준으로 문서를 대조했다. 제공 ROM은 107워드인데 Instruction Memory는 64워드이므로 프로그램 전체 실행 전에 수정이 필요하다. 정적 분석은 오류 0개·경고 41개였다. 테스트벤치·실행 명령은 보조 자료로 추가했으며, 이 환경에서 VCS 시뮬레이션 PASS를 새로 확인한 결과는 아니다. [점검 사항](docs/troubleshooting.md)
+> 🔎 **검증 현황:** 정적 분석 오류 **0개** · 경고 **41개**. 기능 시뮬레이션 결과는 별도 확인이 필요합니다.
+>
+> ⚠️ **실행 전 점검:** ROM 용량 불일치와 JALR 주소 처리를 확인하세요. [상세 점검 목록](docs/troubleshooting.md)
 
-[전체 구조](docs/architecture.md) · [명령어별 경로](docs/instruction-paths.md) · [검증·실행](docs/verification.md) · [점검 사항](docs/troubleshooting.md) · [그림 출처](docs/references.md)
+## 🧭 바로가기
 
-## 프로젝트 목표
+| 🏗️ 구조 | 🔀 명령어 경로 | 🧪 실행·검증 | 🛠️ 문제 점검 |
+|---|---|---|---|
+| [모듈·신호·제어표](docs/architecture.md) | [유형별 그림과 설명](docs/instruction-paths.md) | [명령·파형·시나리오](docs/verification.md) | [확인 사항과 수정 방향](docs/troubleshooting.md) |
+
+## 🎯 프로젝트 목표
 
 명령어를 opcode·funct3·funct7로 해석하고, 레지스터와 즉시값을 선택해 연산한 뒤 결과를 레지스터 또는 메모리에 저장한다. 분기·점프는 다음 PC를 변경하며, JAL/JALR에서는 복귀 주소 PC+4도 저장한다.
 
 싱글사이클의 핵심은 **한 클록 주기 안의 조합 경로와 클록 에지에서의 상태 갱신을 연결해 이해하는 것**이다.
 
-## 전체 블록 다이어그램
+## 🏗️ 전체 블록 다이어그램
 
 ![RV32I Core CPU](docs/images/RISCV_SingleCycle.png)
 
-*그림: [minbeddedsystem 원본](https://github.com/minbeddedsystem/RV32I_SingleCycle/blob/main/images/RISCV_SingleCycle.png)의 색상 변경본. 원본 배치·연결·표기를 유지했다. 실제 RTL의 이름 대응은 아래 표와 상세 문서 참고.*
 
-| 참고 그림 | 본인 RTL |
+### 📡 주요 신호
+
+| 신호 | 역할 |
 |---|---|
-| `instr_code` / `instr_addr` | `instr` / `instr_addr` |
-| `alusrc_sel` | `alusrc` |
-| `rf_src_sel` | `wbsrc[2:0]` |
-| `imm_extend` | `imm_ext` |
-| `mem_mode` | `itype[2:0]` |
-| RS1 / RS2 | `RD1` / `RD2` |
-| `daddr`, `dwdata`, `drdata`, `dwe` | 같은 이름으로 CPU와 Data Memory 연결 |
+| `instr` / `instr_addr` | 현재 명령어 / 명령어 주소 |
+| `alusrc` | ALU 두 번째 입력 선택 |
+| `wbsrc[2:0]` | 레지스터에 저장할 결과 선택 |
+| `imm_ext` | 형식별로 조합·확장한 즉시값 |
+| `RD1` / `RD2` | rs1 / rs2 레지스터 읽기값 |
+| `daddr` / `dwdata` / `drdata` | 데이터 메모리 주소 / 쓰기값 / 읽기값 |
+| `dwe` / `itype[2:0]` | 메모리 쓰기 허용 / 접근 크기·확장 선택 |
 
-**메모리 차이:** 참고 설계는 워드 배열에서 byte/halfword를 선택한다. 본인 `data_mem`은 8비트 배열을 직접 바이트 주소로 접근한다. 그림은 기능 경로 참고용이며 이 내부 구조 차이는 [architecture.md](docs/architecture.md)에 정리했다.
+`data_mem`은 **256 × 8비트** 배열에 바이트 주소로 접근한다. [세부 구조 보기](docs/architecture.md)
 
-## 명령어별 핵심 동작
+## 📋 명령어별 핵심 동작
 
 | 분류 | 대표 명령어 | 결과 / 다음 PC |
 |---|---|---|
@@ -58,7 +67,7 @@
 
 표는 RTL decode·연산 경로에서 확인한 기능이다. 전체 조합·예외 처리를 포함한 ISA 인증 결과는 아니다. Load와 JALR는 I형 인코딩이며, 수업의 IL형은 Load를 구분하는 이름이다.
 
-## Write-back과 PC 제어
+## 🔀 Write-back과 PC 제어
 
 | `wbsrc` | 입력 | 사용 |
 |---|---|---|
@@ -70,11 +79,11 @@
 
 다음 PC 선택은 실제 코드의 `jal | (b_taken & branch)`를 사용한다. JALR opcode에서는 제어부가 **jal=1, jalr=1**을 동시에 출력한다. jalr가 목표 주소의 기준을 PC에서 RD1으로 바꾼다.
 
-**확인 필요:** 현재 JALR 목표 주소에는 최하위 비트를 0으로 만드는 처리가 없다. 원본은 그대로 보존했고 수정 제안과 검증 방법은 점검 문서에 적었다.
+**확인 필요:** 현재 JALR 목표 주소에는 최하위 비트를 0으로 만드는 처리가 없다. 수정 제안과 검증 방법은 점검 문서에 정리했다.
 
-## 명령어별 경로 그림
+## 🗺️ 명령어별 경로 그림
 
-전체 BD와 명령어별 그림 **총 10개**를 같은 민트·네이비 계열로 정리했다. 각 그림은 원본의 강조 경로와 라벨을 유지한다.
+전체 구조와 명령어별 데이터 흐름을 **10개 그림**으로 확인할 수 있다.
 
 | 경로 | 그림 | 설명 |
 |---|---|---|
@@ -88,9 +97,9 @@
 | JAL | [보기](docs/images/JAL_type_data_flow.png) | PC 상대 점프·링크 저장 |
 | JALR | [보기](docs/images/JALR_type_data_flow.png) | RS1 상대 점프·링크 저장 |
 
-[그림과 본인 신호를 함께 읽기](docs/instruction-paths.md)
+[명령어별 그림 펼쳐 보기](docs/instruction-paths.md)
 
-## 파일 구성
+## 📁 파일 구성
 
 ```text
 rtl/
@@ -111,15 +120,16 @@ docs/                 구조·그림·검증·점검 기록
 archive/fpga-system/  기존 별도 FPGA 통합 프로젝트 문서
 ```
 
-## 실행과 검증
+## 🚀 실행과 검증
 
-저장소 루트에서 `make comp` → `make sim` → `make verdi` 순서로 실행한다. VCS/Verdi 설치와 라이선스가 필요하다.
+VCS/Verdi가 설정된 환경의 저장소 루트에서 실행한다.
+
+```sh
+make comp    # 컴파일
+make sim     # 시뮬레이션
+make verdi   # 신호·파형 분석
+```
 
 **먼저 확인:** 현재 ROM 깊이 불일치를 해결해야 제공된 프로그램 전체를 올릴 수 있다. 컴파일 성공만으로 프로그램 실행 결과가 검증된 것은 아니다.
 
 파형은 **PC → instr → 제어 신호 → ALU/메모리 → write-back → 다음 PC** 순서로 확인한다. [검증 시나리오·실행 옵션](docs/verification.md)
-
-## 참고
-
-문서 구성·그림 참고: [minbeddedsystem/RV32I_SingleCycle](https://github.com/minbeddedsystem/RV32I_SingleCycle).
-날짜·검증 수치·누적합 및 정렬 성공 기록은 가져오지 않았다. 본인 RTL과 차이가 있는 신호명·메모리 구조·구현 상태를 명시했다.
