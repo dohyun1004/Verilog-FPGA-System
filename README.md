@@ -83,21 +83,59 @@
 
 ## 🗺️ 명령어별 경로 그림
 
-전체 구조와 명령어별 데이터 흐름을 **10개 그림**으로 확인할 수 있다.
+### R형 — 레지스터 연산
 
-| 경로 | 그림 | 설명 |
-|---|---|---|
-| R형 | [보기](docs/images/R_type_data_flow.png) | RS1·RS2 → ALU → write-back |
-| I형 | [보기](docs/images/I_type_data_flow.png) | RS1·즉시값 → ALU → write-back |
-| Load | [보기](docs/images/IL_type_data_flow.png) | 주소 계산 → 메모리 읽기 → rd |
-| Store | [보기](docs/images/S_type_data_flow.png) | 주소 계산·RS2 저장 |
-| Branch | [보기](docs/images/B_type_data_flow.png) | 비교 → b_taken → PC 선택 |
-| LUI | [보기](docs/images/LUI_type_data_flow.png) | U형 즉시값 → rd |
-| AUIPC | [보기](docs/images/AUIPC_type_data_flow.png) | PC+U형 즉시값 → rd |
-| JAL | [보기](docs/images/JAL_type_data_flow.png) | PC 상대 점프·링크 저장 |
-| JALR | [보기](docs/images/JALR_type_data_flow.png) | RS1 상대 점프·링크 저장 |
+**RD1·RD2 → ALU → write-back → rd**
 
-[명령어별 그림 펼쳐 보기](docs/instruction-paths.md)
+![R형 — 레지스터 연산](docs/images/R_type_data_flow.png)
+
+### I형 — 즉시값 연산
+
+**RD1·imm_ext → ALU → write-back → rd**
+
+![I형 — 즉시값 연산](docs/images/I_type_data_flow.png)
+
+### Load — 메모리 읽기
+
+**RD1+imm_ext → daddr → Data Memory → drdata → rd**
+
+![Load — 메모리 읽기](docs/images/IL_type_data_flow.png)
+
+### Store — 메모리 쓰기
+
+**RD1+imm_ext → daddr · RD2 → dwdata · dwe=1**
+
+![Store — 메모리 쓰기](docs/images/S_type_data_flow.png)
+
+### Branch — 조건 분기
+
+**RD1·RD2 비교 → b_taken과 branch → 다음 PC 선택**
+
+![Branch — 조건 분기](docs/images/B_type_data_flow.png)
+
+### LUI — 상위 즉시값 저장
+
+**imm_ext → wbsrc=010 → rd**
+
+![LUI — 상위 즉시값 저장](docs/images/LUI_type_data_flow.png)
+
+### AUIPC — PC 기준 주소 계산
+
+**PC+imm_ext → pc_imm → wbsrc=011 → rd**
+
+![AUIPC — PC 기준 주소 계산](docs/images/AUIPC_type_data_flow.png)
+
+### JAL — PC 상대 점프
+
+**PC+imm_ext로 이동 · PC+4 → wbsrc=100 → rd**
+
+![JAL — PC 상대 점프](docs/images/JAL_type_data_flow.png)
+
+### JALR — 레지스터 기준 점프
+
+**RD1+imm_ext를 목표로 선택 · PC+4 → rd. 목표 주소 bit0 처리는 점검 필요.**
+
+![JALR — 레지스터 기준 점프](docs/images/JALR_type_data_flow.png)
 
 ## 📁 파일 구성
 
