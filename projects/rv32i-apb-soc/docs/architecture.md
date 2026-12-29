@@ -26,7 +26,7 @@ PREADY는 각 장치의 응답, READY는 선택된 응답을 CPU에 전달하는
 
 ## 편집용 블록도
 
-[첨부 원본 draw.io](diagrams/rv32i_soc.drawio)는 수정하지 않고 보존했습니다. 코드의 최종 동작은 hardware 안 RTL이 기준입니다. 수업 구조와 최종 보완판의 IR·제어 신호 타이밍 등 차이는 [원본 변경 기록](../hardware/docs/CHANGES.md)에 정리되어 있습니다.
+[첨부 원본 draw.io](diagrams/rv32i_soc.drawio)는 수정하지 않고 보존했습니다. 코드의 최종 동작은 src/ 안 RTL이 기준입니다. 수업 구조와 최종 보완판의 IR·제어 신호 타이밍 등 차이는 [원본 변경 기록](reference/CHANGES.md)에 정리되어 있습니다.
 
 ## 타이밍 개선 기록
 

@@ -1,0 +1,25 @@
+# Generated Vivado projects, copied ROMs and simulation outputs
+/build/
+.Xil/
+xsim.dir/
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.ip_user_files/
+*.gen/
+*.jou
+*.log
+*.pb
+*.wdb
+*.dcp
+*.bit
+*.bin
+*.ltx
+webtalk*
+__pycache__/
+*.pyc
+*.swp
+*~
+.DS_Store
+Thumbs.db

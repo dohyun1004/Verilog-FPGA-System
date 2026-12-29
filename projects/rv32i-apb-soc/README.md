@@ -67,16 +67,36 @@ UART는 CPU가 데이터를 읽고 다시 쓰는 소프트웨어 에코입니다
 ## Vivado에서 열기
 
 1. 저장소 ZIP 전체를 짧은 영문 경로에 압축 해제합니다.
-2. Vivado 2020.2 → **Open Project** → [hardware/vivado/rv32i_vivado.xpr](hardware/vivado/rv32i_vivado.xpr).
-3. 설계 Top은 `rv32i_top`, 기본 시뮬레이션 Top은 `tb_rv32i`입니다.
+2. Vivado 2020.2의 Tcl Console에서 아래 `source` 명령으로 프로젝트를 생성합니다.
+3. 생성 후에는 **Open Project** → `build/vivado/rv32i_soc.xpr`로 다시 열 수 있습니다.
+설계 Top은 `rv32i_top`, 기본 시뮬레이션 Top은 `tb_rv32i`입니다.
 
-프로젝트를 다시 만들 때는 실제 경로에 맞춰 실행합니다.
+프로젝트를 생성할 때 실제 경로에 맞춰 실행합니다.
 
 ```tcl
-source {C:/work/Verilog-FPGA-System/projects/rv32i-apb-soc/hardware/create_project.tcl}
+source {C:/work/Verilog-FPGA-System/projects/rv32i-apb-soc/scripts/create_project.tcl}
 ```
 
-다른 프로젝트가 열려 있다면 먼저 닫습니다. 위 스크립트는 `hardware/vivado`의 프로젝트 설정을 재생성합니다. RTL은 [hardware/rv32i_project.srcs/sources_1/imports/rtl](hardware/rv32i_project.srcs/sources_1/imports/rtl), 보드용 C 코드는 [hardware/sw/main.c](hardware/sw/main.c)입니다.
+다른 프로젝트가 열려 있다면 먼저 닫습니다. 스크립트는 `build/` 아래에만 프로젝트와 테스트 ROM 복사본을 생성합니다. 원본 소스는 `src/`, 보드용 ROM은 `mem/board/`, C 코드는 [sw/main.c](sw/main.c)입니다.
+
+## 파일 구성
+
+| 폴더 | 내용 |
+|---|---|
+| [src/top](src/top/) | SoC 최상위 연결 |
+| [src/cpu](src/cpu/) | CPU·Control Unit·Datapath |
+| [src/apb](src/apb/) | APB Requester·주소 디코더·응답 MUX |
+| [src/memory](src/memory/) | Instruction ROM·APB RAM·BRAM 비교안 |
+| [src/peripherals](src/peripherals/) | GPIO·FND·UART별 장치 모듈 |
+| [src/pkg](src/pkg/) | opcode·ALU enum 패키지 |
+| [tb](tb/) | CPU·SoC·BRAM 테스트벤치와 검증용 메모리 |
+| [mem](mem/) | 보드용·테스트용 ROM 데이터 |
+| [sw](sw/) | 보드 제어 C 프로그램 |
+| [constraints](constraints/) | Basys3 핀·클록 XDC |
+| [scripts](scripts/) | Vivado 프로젝트 생성·시뮬레이션·CPU 결과 비교 |
+| [docs](docs/) | 구조·검증·블록도·파형·참고 기록 |
+
+생성 파일 `build/`는 Git 추적에서 제외합니다. [이전 경로 → 새 경로](docs/reorganization.md)를 참고하세요.
 
 ## 테스트 구성
 
@@ -93,7 +113,7 @@ launch_simulation
 run all
 ```
 
-다른 테스트를 실행하기 전에 `close_sim`으로 현재 시뮬레이션을 닫습니다. 자세한 신호·검증 범위는 [검증 문서](docs/verification.md)를 확인하세요.
+다른 테스트를 실행하기 전에 `close_sim`으로 현재 시뮬레이션을 닫습니다. 배치 실행은 프로젝트 폴더에서 `vivado -mode batch -source scripts/run_sim.tcl -tclargs soc`를 사용합니다. 자세한 신호·검증 범위는 [검증 문서](docs/verification.md)를 확인하세요.
 
 ## 발표자료에 보고된 결과
 
@@ -132,8 +152,11 @@ run all
 - [구조와 제어 흐름](docs/architecture.md)
 - [레지스터·핀 설명](docs/peripherals.md)
 - [검증과 한계](docs/verification.md)
+- [폴더 정리 후 경로·RTL 점검](docs/layout-check.md)
 - [입력 파일 추적 정보](docs/source-manifest.json)
 - [원본 팀 저장소](https://github.com/jinha1544/rv32i_project)
-- [원본 패키지 문서](hardware/README.md)
+- [원본 패키지 참고 문서](docs/reference/original-README.md)
 
 첨부 ZIP 안의 RTL·ROM·테스트벤치·C 코드는 그대로 보존했습니다. 별도로 제안됐던 FND 컨트롤러 수정본은 이 업로드 ZIP에 포함되지 않아 적용하지 않았습니다.
+
+구성 참고: [suminY9/kcci_2026의 team_project](https://github.com/suminY9/kcci_2026/tree/main/06_RISC-V/0_team_project). src·tb·핀 설정을 구분하는 방식을 참고했으며, 다른 팀 RTL이나 ROM을 가져와 섞지 않았습니다.

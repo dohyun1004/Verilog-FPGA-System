@@ -7,7 +7,7 @@
 | 프로젝트 | 주요 내용 | 자료 |
 |---|---|---|
 | RV32I Single-Cycle CPU | 타입별 데이터 경로, 기본 CPU 실행·버블소트 검증 | [프로젝트 설명](SINGLE_CYCLE.md) · [RTL](rtl/) · [검증](docs/verification.md) |
-| RV32I Multi-Cycle APB SoC | CPU 상태 분할, APB, GPIO·FND·UART, C 프로그램과 Basys3 | [프로젝트 설명](projects/rv32i-apb-soc/) · [Vivado 프로젝트](projects/rv32i-apb-soc/hardware/vivado/rv32i_vivado.xpr) · [블록도](projects/rv32i-apb-soc/docs/diagrams/rv32i_soc.drawio) |
+| RV32I Multi-Cycle APB SoC | CPU 상태 분할, APB, GPIO·FND·UART, C 프로그램과 Basys3 | [프로젝트 설명](projects/rv32i-apb-soc/) · [Vivado 생성 스크립트](projects/rv32i-apb-soc/scripts/create_project.tcl) · [블록도](projects/rv32i-apb-soc/docs/diagrams/rv32i_soc.drawio) |
 
 ## 이번 팀 프로젝트
 

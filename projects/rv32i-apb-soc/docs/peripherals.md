@@ -38,4 +38,4 @@ CTR[4]=0이면 4비트씩 글꼴을 선택하고, 1이면 ASCII 8비트씩 해�
 | fnd_com[0:3] | U2 U4 V4 W4 |
 | fnd_font[0:7] | W7 W6 U8 V8 U5 V5 U7 V7 |
 
-전체 설정은 hardware 안 Basys-3-Master.xdc가 기준입니다. 표의 [0:7] 표기는 나열 순서이며 RTL 벡터 선언은 [7:0]입니다.
+전체 설정은 constraints/basys3.xdc가 기준입니다. 표의 [0:7] 표기는 나열 순서이며 RTL 벡터 선언은 [7:0]입니다.
