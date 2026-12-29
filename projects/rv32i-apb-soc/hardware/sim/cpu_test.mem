@@ -1,0 +1,79 @@
+// RV32I 37 instruction test program (for $readmemh)
+// code     // addr  assembly
+
+// ---- SETUP : x1 = -10, x2 = 3 ----
+ff600093    // 0x00  addi x1, x0, -10
+00300113    // 0x04  addi x2, x0, 3
+
+// ---- R-type (10) ----
+002081b3    // 0x08  add x3, x1, x2
+40208233    // 0x0C  sub x4, x1, x2
+002092b3    // 0x10  sll x5, x1, x2
+0020a333    // 0x14  slt x6, x1, x2
+0020b3b3    // 0x18  sltu x7, x1, x2
+0020c433    // 0x1C  xor x8, x1, x2
+0020d4b3    // 0x20  srl x9, x1, x2
+4020d533    // 0x24  sra x10, x1, x2
+0020e5b3    // 0x28  or x11, x1, x2
+0020f633    // 0x2C  and x12, x1, x2
+
+// ---- I-type ALU (9) ----
+01a08693    // 0x30  addi x13, x1, 26
+0030a713    // 0x34  slti x14, x1, 3
+0030b793    // 0x38  sltiu x15, x1, 3
+00f0c813    // 0x3C  xori x16, x1, 15
+00f0e893    // 0x40  ori x17, x1, 15
+00f0f913    // 0x44  andi x18, x1, 15
+00409993    // 0x48  slli x19, x1, 4
+0040da13    // 0x4C  srli x20, x1, 4
+4040da93    // 0x50  srai x21, x1, 4
+
+// ---- U-type (2), addi makes store data x22 = 0x123484F0 ----
+12348b37    // 0x54  lui x22, 0x12348
+4f0b0b13    // 0x58  addi x22, x22, 1264
+00001b97    // 0x5C  auipc x23, 0x1
+
+// ---- S-type (3), base x13 = 0x10 ----
+0166a023    // 0x60  sw x22, 0(x13)
+01669223    // 0x64  sh x22, 4(x13)
+01668423    // 0x68  sb x22, 8(x13)
+
+// ---- I-type Load (5) ----
+0006ac03    // 0x6C  lw x24, 0(x13)
+00469c83    // 0x70  lh x25, 4(x13)
+00868d03    // 0x74  lb x26, 8(x13)
+0046dd83    // 0x78  lhu x27, 4(x13)
+0086ce03    // 0x7C  lbu x28, 8(x13)
+
+// ---- B-type (6), taken: skip addi 16 / not taken: run addi 1 -> final x29 = 6 ----
+00000e93    // 0x80  addi x29, x0, 0
+00108463    // 0x84  beq x1, x1, +8   ; taken
+010e8e93    // 0x88  addi x29, x29, 16   ; must be skipped
+00208463    // 0x8C  beq x1, x2, +8   ; not taken
+001e8e93    // 0x90  addi x29, x29, 1   ; must run
+00209463    // 0x94  bne x1, x2, +8   ; taken
+010e8e93    // 0x98  addi x29, x29, 16   ; must be skipped
+00109463    // 0x9C  bne x1, x1, +8   ; not taken
+001e8e93    // 0xA0  addi x29, x29, 1   ; must run
+0020c463    // 0xA4  blt x1, x2, +8   ; taken
+010e8e93    // 0xA8  addi x29, x29, 16   ; must be skipped
+00114463    // 0xAC  blt x2, x1, +8   ; not taken
+001e8e93    // 0xB0  addi x29, x29, 1   ; must run
+00115463    // 0xB4  bge x2, x1, +8   ; taken
+010e8e93    // 0xB8  addi x29, x29, 16   ; must be skipped
+0020d463    // 0xBC  bge x1, x2, +8   ; not taken
+001e8e93    // 0xC0  addi x29, x29, 1   ; must run
+00116463    // 0xC4  bltu x2, x1, +8   ; taken
+010e8e93    // 0xC8  addi x29, x29, 16   ; must be skipped
+0020e463    // 0xCC  bltu x1, x2, +8   ; not taken
+001e8e93    // 0xD0  addi x29, x29, 1   ; must run
+0020f463    // 0xD4  bgeu x1, x2, +8   ; taken
+010e8e93    // 0xD8  addi x29, x29, 16   ; must be skipped
+00117463    // 0xDC  bgeu x2, x1, +8   ; not taken
+001e8e93    // 0xE0  addi x29, x29, 1   ; must run
+
+// ---- J-type JAL (1), I-type JALR (1) ----
+00c00f6f    // 0xE4  jal x30, +12
+010e8e93    // 0xE8  addi x29, x29, 16   ; must be skipped
+0000006f    // 0xEC  jal x0, 0   ; stop here (loop)
+004f0fe7    // 0xF0  jalr x31, 4(x30)   ; jump back to 0xEC
