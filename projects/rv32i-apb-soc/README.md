@@ -154,7 +154,6 @@ run all
 - [검증과 한계](docs/verification.md)
 - [폴더 정리 후 경로·RTL 점검](docs/layout-check.md)
 - [입력 파일 추적 정보](docs/source-manifest.json)
-- [원본 팀 저장소](https://github.com/jinha1544/rv32i_project)
 - [원본 패키지 참고 문서](docs/reference/original-README.md)
 
 첨부 ZIP 안의 RTL·ROM·테스트벤치·C 코드는 그대로 보존했습니다. 별도로 제안됐던 FND 컨트롤러 수정본은 이 업로드 ZIP에 포함되지 않아 적용하지 않았습니다.
